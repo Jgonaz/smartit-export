@@ -307,14 +307,17 @@
             <tbody>
               <tr><td>Cada etiqueta en común</td><td>+3</td></tr>
               <tr><td>Misma categoría</td><td>+2</td></tr>
+              <tr><td>Categoría parecida (mismo nivel padre)</td><td>+1</td></tr>
               <tr><td>Mismo servicio o activo</td><td>+2</td></tr>
               <tr><td>Cada palabra del título en común (máx. 3)</td><td>+1</td></tr>
             </tbody>
           </table>
           <ul class="help-ul">
             <li>Aparecen las que suman <strong>3 puntos o más</strong>, de más a menos parecidas, hasta 10 (se ven 3 y el resto con «Ver más»). Una sola etiqueta en común basta.</li>
-            <li>El servicio o el activo <strong>no cuentan</strong> si casi todas las incidencias lo comparten (más del 60 %, con al menos 5): no ayudan a distinguir.</li>
+            <li>El servicio, el activo y las palabras del título <strong>no cuentan</strong> si los comparten casi todas las incidencias guardadas (más del 60 %, con al menos 3): no ayudan a distinguir. Pasa, por ejemplo, con títulos genéricos como «Incidencia en Web Mi Cuenta».</li>
             <li>Del título solo cuentan palabras de 4 letras o más, sin tildes y sin las muy comunes («cliente», «error», «incidencia»…).</li>
+            <li>Una categoría es «parecida» si coincide todo menos el último nivel: «Identificación / Registro &gt; Crear Cuenta» y «Identificación / Registro &gt; Validar correo».</li>
+            <li>Al pasar el ratón por una relacionada se ve de dónde salen sus puntos.</li>
             <li>Cada una muestra su causa y solución si están en <code>clasificacion.md</code>, y el enlace a la documentación si lo tiene.</li>
             <li>Se recalculan solas al guardar o etiquetar cualquier incidencia (también en otra pestaña), al volver a mostrar el visor y teniendo en cuenta lo que haya cambiado el agente.</li>
             <li>Con <strong>SmartIT ↗</strong> se abre en una pestaña nueva; con <strong>Ver aquí</strong>, su versión guardada en el mismo visor. La flecha de arriba (o Esc) te devuelve a la incidencia de la que venías.</li>

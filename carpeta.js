@@ -237,26 +237,40 @@ const SieCarpeta = (() => {
     const eq = (a, b) => a && b && String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
     const rows = [];
     jsonl.split('\n').forEach(l => { try { const r = JSON.parse(l); if (r) rows.push(r); } catch (_) {} });
-    // Un servicio o activo que aparece en casi todas las incidencias (más del 60 %, con al menos 5)
-    // no distingue unas de otras: no suma. Así un equipo de un solo servicio no ve «parecidas» por eso.
+    // Lo que comparten casi todas (más del 60 %, con al menos 3 guardadas) no distingue unas de otras y
+    // no suma: un servicio o activo de equipo, o palabras de títulos genéricos («Incidencia en Web Mi Cuenta»).
+    const norm = v => String(v || '').trim().toLowerCase();
+    const enough = rows.length >= 3;
     const common = field => {
-      const v = String(fm[field] || '').trim().toLowerCase();
-      if (!v || rows.length < 5) return false;
-      return rows.filter(r => String(r[field] || '').trim().toLowerCase() === v).length / rows.length > 0.6;
+      const v = norm(fm[field]);
+      if (!v || !enough) return false;
+      return rows.filter(r => norm(r[field]) === v).length / rows.length > 0.6;
     };
     const skipServicio = common('servicio'), skipActivo = common('activo');
+    const wordFreq = new Map();
+    rows.forEach(r => words(r.titulo).forEach(w => wordFreq.set(w, (wordFreq.get(w) || 0) + 1)));
+    const usefulWord = w => !enough || (wordFreq.get(w) || 0) / rows.length <= 0.6;
+    // Categoría por niveles («A > B > C»): igual entera +2; mismo nivel padre («A > B») +1.
+    const levels = v => String(v || '').split('>').map(x => x.trim().toLowerCase()).filter(Boolean);
+    const myCat = levels(fm.categoria_operacional || fm.categoria_producto);
+    const myCatLabel = String(fm.categoria_operacional || fm.categoria_producto || '').split('>').map(x => x.trim()).filter(Boolean);
     const out = [];
     rows.forEach(r => {
       if (r.carpeta === me) return;
       const shared = (r.etiquetas || []).filter(t => tags.includes(t));
-      const reasons = [];
-      let score = shared.length * 3;
-      if (!skipServicio && eq(r.servicio, fm.servicio)) { score += 2; reasons.push('mismo servicio'); }
-      if (eq(r.categoria, fm.categoria_operacional || fm.categoria_producto)) { score += 2; reasons.push('misma categoría'); }
-      if (!skipActivo && eq(r.activo, fm.activo)) { score += 2; reasons.push('mismo activo'); }
-      const inTitle = [...words(r.titulo)].filter(w => tw.has(w)).length;
-      if (inTitle) { score += Math.min(inTitle, 3); reasons.push(inTitle === 1 ? 'una palabra del título en común' : `${inTitle} palabras del título en común`); }
-      if (score >= 3) out.push({ ...r, shared, reasons, score });
+      const why = shared.map(t => ({ label: `Etiqueta ${t}`, pts: 3 }));
+      if (!skipServicio && eq(r.servicio, fm.servicio)) why.push({ label: 'Mismo servicio', pts: 2 });
+      const rc = levels(r.categoria);
+      if (myCat.length && rc.length && rc.join('>') === myCat.join('>')) why.push({ label: 'Misma categoría', pts: 2 });
+      else if (myCat.length >= 2 && rc.length >= 2 && rc.slice(0, -1).join('>') === myCat.slice(0, -1).join('>'))
+        why.push({ label: `Categoría parecida (${myCatLabel[myCatLabel.length - 2] || ''})`, pts: 1 });
+      if (!skipActivo && eq(r.activo, fm.activo)) why.push({ label: 'Mismo activo', pts: 2 });
+      const inTitle = [...words(r.titulo)].filter(w => tw.has(w) && usefulWord(w));
+      if (inTitle.length) why.push({ label: inTitle.length === 1 ? `Palabra del título «${inTitle[0]}»` : `Palabras del título «${inTitle.slice(0, 3).join('», «')}»`, pts: Math.min(inTitle.length, 3) });
+      const score = why.reduce((n, x) => n + x.pts, 0);
+      // reasons: lo que no son etiquetas (que ya se ven como fichas); why: el desglose con puntos.
+      const reasons = why.filter(x => !x.label.startsWith('Etiqueta ')).map(x => x.label.charAt(0).toLowerCase() + x.label.slice(1));
+      if (score >= 3) out.push({ ...r, shared, reasons, why: why.map(x => `${x.label} +${x.pts}`).join(' · ') + ` = ${score} puntos`, score });
     });
     out.sort((a, b) => b.score - a.score || (b.solucion ? 1 : 0) - (a.solucion ? 1 : 0));
     related.total = rows.length;

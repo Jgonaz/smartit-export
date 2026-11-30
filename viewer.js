@@ -1244,6 +1244,8 @@
           li.appendChild(tg);
         }
         if (it.reasons.length) li.appendChild(el('div', 'rel-why', it.reasons.join(' · ').replace(/^./, m => m.toUpperCase())));
+        // Al pasar el ratón, de dónde salen sus puntos.
+        if (it.why) li.title = 'Por qué aparece: ' + it.why;
         const sol = [it.causa && ['Causa', it.causa], it.solucion && ['Solución', it.solucion]].filter(Boolean);
         if (sol.length) {
           const p = el('div', 'rel-sol');
