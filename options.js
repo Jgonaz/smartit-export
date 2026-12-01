@@ -10,10 +10,11 @@
     $('opt-lede').textContent = 'Elige la carpeta donde se guardarán las incidencias. Al terminar, esta ventana se cierra sola y SmartIT sigue donde lo dejaste.';
   }
   const fromSave = setupMode; // ventanita: alto ajustado al contenido
+  // Avisa con «folderReady» (el visor y «Ver guardadas» se ponen al día solos) y, en la ventanita, se cierra.
   async function setupDone() {
-    if (!setupMode) return;
     await chrome.storage.local.set({ folderReady: Date.now() });
-    msg('Listo. Volviendo a SmartIT…', 'ok');
+    if (!setupMode) return;
+    msg('Listo. Ya puedes volver…', 'ok');
     setTimeout(() => window.close(), 1600);
   }
 
@@ -77,7 +78,8 @@
     await render();
     if (st === 'granted') {
       msg('Carpeta guardada.', 'ok');
-      if (setupMode) { await setupDone(); return; }
+      await setupDone();
+      if (setupMode) return;
       // Primer permiso: solo dura esta sesión. Se avisa de lo que pasará la próxima vez.
       $('next-time').hidden = false;
       $('pick-note').hidden = true; // el aviso ya lo explica

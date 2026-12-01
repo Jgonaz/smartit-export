@@ -22,6 +22,11 @@
     panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>'
   };
 
+  // Al elegir o cambiar la carpeta (o dar permiso) en la ventanita o en los ajustes, la página se recarga sola.
+  try {
+    chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.folderReady) location.reload(); });
+  } catch (_) {}
+
   // Tema y estilo como en el visor.
   try {
     const { theme, style } = await chrome.storage.local.get(['theme', 'style']);
@@ -78,8 +83,8 @@
 
   const root = await SieCarpeta.get();
   if (!root) {
-    showState('Todavía no has elegido una carpeta', 'Abre una incidencia en SmartIT con el icono de la extensión: te pedirá elegirla. También puedes hacerlo en los ajustes.',
-      'Abrir los ajustes', () => chrome.runtime.openOptionsPage());
+    showState('Todavía no has elegido una carpeta', 'Elige la carpeta donde se guardan las incidencias. Se abrirá una ventanita y, al elegirla, esta página se actualiza sola.',
+      'Elegir carpeta', () => chrome.runtime.sendMessage({ type: 'open-options', setup: true }).catch(() => chrome.runtime.openOptionsPage()));
     return;
   }
   $('ex-folder').textContent = root.name;
