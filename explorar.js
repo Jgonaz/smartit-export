@@ -120,8 +120,9 @@
     ['todas', 'Todas', () => true],
     ['abiertas', 'Abiertas', r => !closed(r.estado)],
     ['cerradas', 'Cerradas', r => closed(r.estado)],
-    ['documentadas', 'Documentadas', isDoc],
-    ['sin-clasificar', 'Sin clasificar', r => !r.causa && !(r.etiquetas || []).length]
+    // Segundo grupo (tras un divisor): en qué punto del trabajo está. Solo se clasifican las cerradas.
+    ['sin-clasificar', 'Sin clasificar', r => closed(r.estado) && !r.causa && !(r.etiquetas || []).length, 'trabajo'],
+    ['documentadas', 'Documentadas', isDoc, 'trabajo']
   ];
   let quick = 'todas';
   const activeTags = new Set();
@@ -144,9 +145,11 @@
     // Filtros rápidos con su número.
     const q = $('ex-quick');
     q.textContent = '';
-    QUICK.forEach(([key, label, fn]) => {
+    let lastGroup = 'estado';
+    QUICK.forEach(([key, label, fn, group = 'estado']) => {
       const n = rows.filter(fn).length;
       if (!n && key !== 'todas' && quick !== key) return;
+      if (group !== lastGroup) { const sep = el('span', 'ex-qsep'); sep.setAttribute('aria-hidden', 'true'); q.appendChild(sep); lastGroup = group; }
       const b = el('button', 'ex-pill');
       b.type = 'button';
       b.setAttribute('aria-pressed', String(quick === key));

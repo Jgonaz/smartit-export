@@ -13,6 +13,7 @@ body.ex { height: 100vh; display: flex; flex-direction: column; overflow: hidden
 .ex-filters { display: flex; gap: 10px 14px; flex-wrap: wrap; align-items: center; min-width: 0; }
 .ex-quick, .ex-tags { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .ex-tags:not([hidden]) { padding-left: 14px; border-left: 1px solid var(--hair); }
+.ex-qsep { align-self: stretch; width: 0; margin: 4px 6px 4px 6px; border-left: 1px solid var(--hair); }
 .ex-pill { height: 32px; padding: 0 12px; border: var(--bw) solid var(--border); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .ex-pill .n { font-weight: 500; opacity: .7; }
 .ex-pill[aria-pressed="true"] { background: var(--ink); color: var(--card); }
