@@ -83,8 +83,8 @@
 
   const root = await SieCarpeta.get();
   if (!root) {
-    showState('Todavía no has elegido una carpeta', 'Elige la carpeta donde se guardan las incidencias. Se abrirá una ventanita y, al elegirla, esta página se actualiza sola.',
-      'Elegir carpeta', () => chrome.runtime.sendMessage({ type: 'open-options', setup: true }).catch(() => chrome.runtime.openOptionsPage()));
+    showState('Todavía no has elegido una carpeta', 'Elige la carpeta donde se guardan las incidencias y la ruta con la que la ve tu agente. Se abrirá una ventanita; al elegir la carpeta, esta página se actualiza sola.',
+      'Elegir carpeta', () => chrome.runtime.sendMessage({ type: 'open-options', setup: true, path: true }).catch(() => chrome.runtime.openOptionsPage()));
     return;
   }
   $('ex-folder').textContent = root.name;

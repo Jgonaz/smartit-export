@@ -45,3 +45,5 @@ html[data-style="classic"] .next-time { border-color: var(--helix-line); backgro
 .agent-hint { margin: -4px 0 12px; font-weight: 500; font-size: 13.5px; color: var(--wait); }
 .opt-strong { font-weight: 700; color: var(--ink); margin-top: 16px; }
 body.opt.setup #agent-card, body.opt.setup .opt-foot { display: none; }
+body.opt.setup.setup-path #agent-card, body.opt.setup.setup-path .opt-foot { display: block; }
+body.opt.setup-path #prompt-part { display: none; }

@@ -152,7 +152,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   if (msg.type === 'open-options') {
     // Ventana pequeña para elegir la carpeta o dar permiso (el selector de Chrome no se abre dentro de SmartIT).
-    const url = chrome.runtime.getURL('options.html') + (msg.setup ? '?setup=1' : '');
+    const url = chrome.runtime.getURL('options.html') + (msg.setup ? '?setup=1' + (msg.path ? '&path=1' : '') : '');
     (msg.setup ? openFolderWindow(url, sender) : chrome.runtime.openOptionsPage()).then(() => sendResponse({ ok: true }), err => sendResponse({ ok: false, error: String(err) }));
     return true;
   }

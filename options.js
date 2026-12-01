@@ -3,17 +3,25 @@
   const $ = id => document.getElementById(id);
   // ?setup=1: ventanita abierta desde el panel de SmartIT (o desde el icono de sincronización del visor)
   // para elegir la carpeta o dar permiso. Al conseguirlo, avisa con «folderReady» y se cierra sola.
-  const setupMode = new URLSearchParams(location.search).get('setup') === '1';
+  // ?setup=1&path=1: la misma ventanita abierta desde «Ver guardadas», que además pide la ruta para el
+  // agente (en SmartIT esa ruta se escribe en el propio panel). No se cierra sola: «Guardar cambios».
+  const qs = new URLSearchParams(location.search);
+  const setupMode = qs.get('setup') === '1';
+  const withPath = setupMode && qs.get('path') === '1';
   if (setupMode) {
     document.body.classList.add('popup', 'setup');
+    if (withPath) document.body.classList.add('setup-path');
     $('opt-title').textContent = 'Carpeta para guardar';
-    $('opt-lede').textContent = 'Elige la carpeta donde se guardarán las incidencias. Al terminar, esta ventana se cierra sola y SmartIT sigue donde lo dejaste.';
+    $('opt-lede').textContent = withPath
+      ? 'Elige la carpeta donde se guardarán las incidencias y escribe cómo la ve tu agente. Después pulsa «Guardar cambios».'
+      : 'Elige la carpeta donde se guardarán las incidencias. Al terminar, esta ventana se cierra sola y SmartIT sigue donde lo dejaste.';
   }
   const fromSave = setupMode; // ventanita: alto ajustado al contenido
   // Avisa con «folderReady» (el visor y «Ver guardadas» se ponen al día solos) y, en la ventanita, se cierra.
   async function setupDone() {
     await chrome.storage.local.set({ folderReady: Date.now() });
     if (!setupMode) return;
+    if (withPath) { msg('Carpeta elegida. Revisa la ruta para el agente y pulsa «Guardar cambios».', 'ok'); setTimeout(() => $('agent-path').focus(), 50); return; }
     msg('Listo. Ya puedes volver…', 'ok');
     setTimeout(() => window.close(), 1600);
   }
