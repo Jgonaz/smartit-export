@@ -142,7 +142,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg.type === 'open-folder-view') {
-    chrome.tabs.create({ url: chrome.runtime.getURL('explorar.html') }).then(() => sendResponse({ ok: true }), () => sendResponse({ ok: false }));
+    openSavedList().then(() => sendResponse({ ok: true }), () => sendResponse({ ok: false }));
     return true;
   }
   if (msg.type === 'folder-status') {
@@ -157,3 +157,20 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 });
+
+// «Incidencias guardadas»: al pulsar el icono de la extensión en la barra de Chrome (o «Ver guardadas»
+// en el visor). Si ya hay una pestaña abierta con ella, se va a esa en lugar de abrir otra.
+async function openSavedList() {
+  const url = chrome.runtime.getURL('explorar.html');
+  // getContexts ve las pestañas con páginas de la propia extensión sin pedir el permiso «tabs».
+  let ctxs = [];
+  try { ctxs = await chrome.runtime.getContexts({ contextTypes: ['TAB'] }); } catch (_) {}
+  const t = ctxs.find(c => (c.documentUrl || '').startsWith(url) && c.tabId >= 0);
+  if (t) {
+    await chrome.tabs.update(t.tabId, { active: true });
+    if (t.windowId != null && t.windowId >= 0) await chrome.windows.update(t.windowId, { focused: true }).catch(() => {});
+    return;
+  }
+  await chrome.tabs.create({ url });
+}
+chrome.action.onClicked.addListener(() => { openSavedList().catch(() => {}); });
